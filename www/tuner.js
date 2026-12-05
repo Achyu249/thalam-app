@@ -53,7 +53,7 @@ const Tuner = (() => {
       const med = sorted[Math.floor(sorted.length / 2)];
       const sa = Tanpura.saFreq();
       const semisF = 12 * Math.log2(med / sa);
-      const semis = Math.round(semisF);
+      const semis = nearestTarget(semisF);
       display = { semis, cents: (semisF - semis) * 100, freq: med, semisF };
       lastHeard = now;
     } else if (now - lastHeard > 900) {
@@ -61,6 +61,32 @@ const Tuner = (() => {
     }
     update();
     raf = requestAnimationFrame(analyse);
+  }
+
+  function scale() { return (RAGAS.find(r => r.id === S().tunerScale) || RAGAS[0]).s; }
+  // nearest allowed swara (or the chosen target swara) to a pitch measured in semitones from Sa
+  function nearestTarget(x) {
+    const tgt = S().tunerTarget;
+    const pcs = tgt === 'auto' ? scale() : [+tgt];
+    let best = Math.round(x), bd = 99;
+    for (const pc of pcs) {
+      const oct = Math.round((x - pc) / 12);
+      const cand = pc + 12 * oct;
+      if (Math.abs(cand - x) < bd) { bd = Math.abs(cand - x); best = cand; }
+    }
+    return best;
+  }
+
+  function hint() {
+    const h = $('tHint');
+    if (!display) { h.className = 'tHint'; h.innerHTML = running ? 'Listening… play or sing a note' : 'Press start and play or sing a note'; return; }
+    const c = Math.round(display.cents), a = Math.abs(c);
+    const name = swaraName(display.semis);
+    if (a <= 5) { h.className = 'tHint inTune'; h.innerHTML = `✓ In tune on ${name}`; return; }
+    const amount = a > 100 ? 'much ' : a > 30 ? '' : a > 12 ? 'a little ' : 'just slightly ';
+    const up = c < 0;
+    h.className = 'tHint ' + (up ? 'goUp' : 'goDown');
+    h.innerHTML = `${up ? '↑ Go ' + amount + 'higher' : '↓ Go ' + amount + 'lower'}<small>${a} cents ${up ? 'below' : 'above'} ${name}${up ? ' · tighten the string or sing up' : ' · loosen the string or sing down'}</small>`;
   }
 
   function swaraName(semis) {
@@ -72,6 +98,7 @@ const Tuner = (() => {
 
   function update() {
     drawWheel();
+    hint();
     if (!display) {
       $('tNote').textContent = '–'; $('tWestern').textContent = running ? 'Listening…' : '–';
       $('tFreq').textContent = '–'; $('tOct').textContent = '–';
@@ -117,7 +144,8 @@ const Tuner = (() => {
         g.fillStyle = Math.abs(cents) <= 5 ? '#5cc28a' : cents > 0 ? '#ef6b4a' : '#4a9bef';
         g.beginPath(); g.arc(x, y, size * 0.075, 0, 7); g.fill();
       }
-      g.fillStyle = i === active ? '#14110f' : (i === 0 || i === 7 ? '#e8a33d' : '#f3ebe2');
+      const inScale = scale().includes(i);
+      g.fillStyle = i === active ? '#14110f' : !inScale ? '#5a4d43' : (i === 0 || i === 7 ? '#e8a33d' : '#f3ebe2');
       g.font = `${i === 0 || i === 7 ? 600 : 400} ${Math.round(size * 0.055)}px system-ui`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(swaraName(i), x, y);

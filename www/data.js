@@ -85,3 +85,20 @@ const SWARA_ALT = { 2: 'Ga₁', 3: 'Ri₃', 9: 'Ni₁', 10: 'Da₃' };
 const WESTERN = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 const KATTAI = ['1', '1½', '2', '2½', '3', '4', '4½', '5', '5½', '6', '6½', '7'];
 const STHAYI = { '-2': 'Anumandra', '-1': 'Mandra sthayi', '0': 'Madhya sthayi', '1': 'Tara sthayi', '2': 'Athi-tara' };
+
+// Raga scales (semitone positions from Sa) for the tuner
+const RAGAS = [
+  { id: 'all', name: 'All 12 swarasthanas', s: [0,1,2,3,4,5,6,7,8,9,10,11] },
+  { id: 'shankarabharanam', name: 'Shankarabharanam', s: [0,2,4,5,7,9,11] },
+  { id: 'kalyani', name: 'Kalyani', s: [0,2,4,6,7,9,11] },
+  { id: 'kharaharapriya', name: 'Kharaharapriya', s: [0,2,3,5,7,9,10] },
+  { id: 'mayamalavagowla', name: 'Mayamalavagowla', s: [0,1,4,5,7,8,11] },
+  { id: 'harikambhoji', name: 'Harikambhoji', s: [0,2,4,5,7,9,10] },
+  { id: 'natabhairavi', name: 'Natabhairavi', s: [0,2,3,5,7,8,10] },
+  { id: 'hanumatodi', name: 'Hanumatodi', s: [0,1,3,5,7,8,10] },
+  { id: 'mohanam', name: 'Mohanam', s: [0,2,4,7,9] },
+  { id: 'hamsadhwani', name: 'Hamsadhwani', s: [0,2,4,7,11] },
+  { id: 'hindolam', name: 'Hindolam', s: [0,3,5,8,10] },
+  { id: 'shuddhasaveri', name: 'Shuddha Saveri', s: [0,2,5,7,9] },
+  { id: 'abhogi', name: 'Abhogi', s: [0,2,3,5,9] },
+];

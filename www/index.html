@@ -175,6 +175,18 @@
 
     <!-- ================= TUNER ================= -->
     <section id="tuner" class="panel">
+      <div class="row">
+        <label class="grow">Sa (shruti)
+          <select id="tunerSa"></select>
+        </label>
+        <label class="grow">Scale
+          <select id="tunerScale"></select>
+        </label>
+        <label class="grow">Tune to
+          <select id="tunerTarget"></select>
+        </label>
+      </div>
+      <div id="tHint" class="tHint">Press start and play or sing a note</div>
       <div class="tunerTop">
         <canvas id="wheel" width="340" height="340"></canvas>
         <div class="tunerRead">
@@ -189,7 +201,7 @@
         <div class="gTrack"><div class="gZone"></div><div id="gNeedle" class="gNeedle"></div></div>
         <div id="tCents" class="tCents">0 cents</div>
       </div>
-      <p class="hint">Swaras are shown relative to your shruti (<b id="tunerShruti">C</b>). Change it on the Tanpura tab.</p>
+      <p class="hint">Swaras are relative to Sa = <b id="tunerShruti">C</b>. This also sets the tanpura's shruti.</p>
       <div class="row">
         <label class="toggle"><input type="checkbox" id="tunerDrone"> <span>Play Sa drone with tuner</span></label>
       </div>

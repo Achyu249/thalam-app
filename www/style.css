@@ -138,3 +138,9 @@ button{font-family:inherit}
   .readout .big{font-size:46px}
   #strings{height:180px}
 }
+
+.tHint{text-align:center;font-size:22px;font-weight:700;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);color:var(--muted)}
+.tHint.inTune{color:#14110f;background:var(--ok);border-color:var(--ok)}
+.tHint.goUp{color:#fff;background:var(--flat);border-color:var(--flat)}
+.tHint.goDown{color:#fff;background:var(--sharp);border-color:var(--sharp)}
+.tHint small{display:block;font-size:13px;font-weight:500;opacity:.9;margin-top:2px}

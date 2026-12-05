@@ -6,7 +6,7 @@ const App = (() => {
     student: false, bpm: 60, countIn: '0', stopAfter: '0',
     shruti: 0, fine: 0, firstString: 7, tanOctave: 0, tanSpeed: 4.8, jivari: 0.55, tanVol: 0.7, tanVerb: 0.3, tanCount: 1,
     clickSound: 'wood', clickPitch: 0, clickVol: 0.8, accentSam: true, fingerClicks: true, vibrate: false, flashSam: false,
-    lang: 'en', handSize: 1, a4: 440, keepAwake: true, tab: 'thaalam',
+    lang: 'en', handSize: 1, tunerScale: 'all', tunerTarget: 'auto', a4: 440, keepAwake: true, tab: 'thaalam',
   };
   let settings = { ...DEFAULTS };
   try { Object.assign(settings, JSON.parse(localStorage.getItem('thalam.settings') || '{}')); } catch (e) {}
@@ -48,6 +48,7 @@ const App = (() => {
     $('shrutiSub').textContent = `${KATTAI[s.shruti]} kattai · ${Tanpura.saFreq().toFixed(1)} Hz`;
     $('fineVal').textContent = `${s.fine > 0 ? '+' : ''}${s.fine} cents`;
     $('tunerShruti').textContent = WESTERN[s.shruti];
+    if ($('tunerSa').options.length) $('tunerSa').value = String(s.shruti);
     $('speedVal').textContent = `${s.tanSpeed.toFixed(1)} s`;
   }
 
@@ -109,6 +110,20 @@ const App = (() => {
     Tanpura.init();
 
     // ---- tuner ----
+    fillSelect($('tunerSa'), WESTERN.map((n, i) => [i, `${n} · ${KATTAI[i]} kattai`]), settings.shruti);
+    $('tunerSa').addEventListener('change', e => { set('shruti', +e.target.value); updateShruti(); Tanpura.refresh(); Tuner.redraw(); });
+    fillSelect($('tunerScale'), RAGAS.map(r => [r.id, r.name]), settings.tunerScale);
+    const fillTargets = () => {
+      const r = RAGAS.find(x => x.id === settings.tunerScale) || RAGAS[0];
+      const names = SWARA[settings.lang] || SWARA.en;
+      const opts = [['auto', 'Nearest swara']].concat(r.s.map(pc => [String(pc), settings.lang === 'west' ? WESTERN[(pc + settings.shruti) % 12] : names[pc]]));
+      if (settings.tunerTarget !== 'auto' && !r.s.includes(+settings.tunerTarget)) set('tunerTarget', 'auto');
+      fillSelect($('tunerTarget'), opts, settings.tunerTarget);
+    };
+    fillTargets();
+    $('tunerScale').addEventListener('change', e => { set('tunerScale', e.target.value); fillTargets(); Tuner.redraw(); });
+    $('tunerTarget').addEventListener('change', e => { set('tunerTarget', e.target.value); Tuner.redraw(); });
+    $('lang').addEventListener('change', fillTargets);
     $('tunerPlay').addEventListener('click', () => Tuner.toggle());
     $('tunerDrone').addEventListener('change', e => { if (Tuner.running) Tanpura.setDrone(e.target.checked); });
 
