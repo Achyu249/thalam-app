@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<meta name="description" content="Thaalam keeper, tanpura and tuner for Karnatik musicians">
+<title>Thalam</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <nav id="tabs" role="tablist">
+    <div class="brand">Thalam</div>
+    <button role="tab" data-tab="thaalam" class="active"><span class="ti">◐</span><span>Thaalam</span></button>
+    <button role="tab" data-tab="tanpura"><span class="ti">≋</span><span>Tanpura</span></button>
+    <button role="tab" data-tab="tuner"><span class="ti">◎</span><span>Tuner</span></button>
+    <button role="tab" data-tab="settings"><span class="ti">⚙</span><span>Settings</span></button>
+  </nav>
+
+  <main>
+    <!-- ================= THAALAM ================= -->
+    <section id="thaalam" class="panel active">
+      <div class="seg" id="thaalamMode">
+        <button data-mode="common" class="active">Common</button>
+        <button data-mode="suladi">Suladi</button>
+      </div>
+
+      <div class="row" id="commonPick">
+        <label class="grow">Thaalam
+          <select id="commonSelect"></select>
+        </label>
+      </div>
+
+      <div class="row hidden" id="suladiPick">
+        <label class="grow">Thaalam
+          <select id="suladiSelect"></select>
+        </label>
+        <label class="grow">Jaathi
+          <select id="jaathiSelect"></select>
+        </label>
+      </div>
+
+      <div class="row">
+        <label class="grow">Nadai
+          <select id="nadaiSelect"></select>
+        </label>
+        <label class="grow" id="kalaiWrap">Kalai
+          <div class="seg small" id="kalaiSeg">
+            <button data-kalai="1" class="active">1</button>
+            <button data-kalai="2">2</button>
+          </div>
+        </label>
+        <label class="toggle" title="Play every beat of the nadai">
+          <input type="checkbox" id="studentMode"> <span>Student mode</span>
+        </label>
+      </div>
+
+      <div class="stage">
+        <div class="handBox">
+          <svg id="hand" viewBox="0 0 200 220" aria-label="Hand action">
+            <g id="handG">
+              <rect id="palm" x="45" y="95" width="110" height="95" rx="34"/>
+              <rect class="finger" data-f="0" x="132" y="58" width="20" height="58" rx="10"/>
+              <rect class="finger" data-f="1" x="108" y="34" width="21" height="80" rx="10"/>
+              <rect class="finger" data-f="2" x="82"  y="26" width="22" height="88" rx="11"/>
+              <rect class="finger" data-f="3" x="56"  y="36" width="22" height="80" rx="11"/>
+              <rect class="finger" data-f="4" x="10"  y="112" width="54" height="22" rx="11" transform="rotate(-28 40 124)"/>
+              <circle id="backMark" cx="100" cy="142" r="10"/>
+            </g>
+          </svg>
+          <div id="actionLabel">Ready</div>
+        </div>
+        <div class="readout">
+          <div class="big"><span id="beatNum">–</span><small> / <span id="beatTotal">8</span></small></div>
+          <div class="sub">Avartanam <b id="cycleNum">0</b></div>
+          <div class="sub" id="structLabel"></div>
+          <div id="countIn" class="countin hidden"></div>
+        </div>
+      </div>
+
+      <div id="progress" class="progress"></div>
+      <div id="nadaiDots" class="nadaiDots"></div>
+
+      <div class="tempoRow">
+        <button class="round" id="tempoDown" aria-label="Slower">−</button>
+        <div class="tempoVal"><b id="bpmVal">60</b><small>BPM</small></div>
+        <button class="round" id="tempoUp" aria-label="Faster">+</button>
+        <button class="pill" id="tapBtn">Tap</button>
+      </div>
+      <input type="range" id="bpmRange" min="20" max="300" value="60">
+
+      <div class="row">
+        <label class="grow">Count-in
+          <select id="countInSelect">
+            <option value="0">Off</option>
+            <option value="2">2 beats</option>
+            <option value="4">4 beats</option>
+            <option value="cycle">1 avartanam</option>
+          </select>
+        </label>
+        <label class="grow">Stop after
+          <select id="stopAfter">
+            <option value="0">Never</option>
+            <option value="1">1 avartanam</option>
+            <option value="2">2</option>
+            <option value="4">4</option>
+            <option value="8">8</option>
+            <option value="16">16</option>
+          </select>
+        </label>
+      </div>
+
+      <button class="play" id="thaalamPlay">▶ Start</button>
+    </section>
+
+    <!-- ================= TANPURA ================= -->
+    <section id="tanpura" class="panel">
+      <div class="shrutiBar">
+        <button class="round" id="shrutiDown">−</button>
+        <div class="shrutiVal"><b id="shrutiName">C</b><small id="shrutiSub">1 kattai · 261.6 Hz</small></div>
+        <button class="round" id="shrutiUp">+</button>
+      </div>
+      <div class="row">
+        <label class="grow">Fine tune <span id="fineVal" class="muted">0 cents</span>
+          <input type="range" id="fineRange" min="-50" max="50" value="0">
+        </label>
+      </div>
+
+      <canvas id="strings" height="260"></canvas>
+      <p class="hint">Tap a string to pluck it.</p>
+
+      <div class="row">
+        <label class="grow">First string
+          <select id="firstString">
+            <option value="7">Pa</option>
+            <option value="5">Ma</option>
+            <option value="11">Ni</option>
+            <option value="0">Sa</option>
+          </select>
+        </label>
+        <label class="grow">Octave
+          <select id="tanOctave">
+            <option value="-1">Low</option>
+            <option value="0" selected>Medium</option>
+            <option value="1">High</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">Cycle speed <span id="speedVal" class="muted"></span>
+          <input type="range" id="tanSpeed" min="2" max="9" step="0.1" value="4.8">
+        </label>
+        <label class="grow">Jivari (buzz)
+          <input type="range" id="jivari" min="0" max="1" step="0.01" value="0.55">
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">Volume
+          <input type="range" id="tanVol" min="0" max="1" step="0.01" value="0.7">
+        </label>
+        <label class="grow">Reverb
+          <input type="range" id="tanVerb" min="0" max="1" step="0.01" value="0.3">
+        </label>
+      </div>
+      <div class="row">
+        <div class="seg" id="tanCount">
+          <button data-n="1" class="active">Single</button>
+          <button data-n="2">Dual</button>
+        </div>
+      </div>
+      <button class="play" id="tanPlay">▶ Start tanpura</button>
+    </section>
+
+    <!-- ================= TUNER ================= -->
+    <section id="tuner" class="panel">
+      <div class="tunerTop">
+        <canvas id="wheel" width="340" height="340"></canvas>
+        <div class="tunerRead">
+          <div id="tNote" class="tNote">–</div>
+          <div id="tWestern" class="muted">–</div>
+          <div><span id="tFreq">–</span> Hz</div>
+          <div id="tOct" class="muted">–</div>
+        </div>
+      </div>
+      <div class="gauge">
+        <div class="gLabels"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+        <div class="gTrack"><div class="gZone"></div><div id="gNeedle" class="gNeedle"></div></div>
+        <div id="tCents" class="tCents">0 cents</div>
+      </div>
+      <p class="hint">Swaras are shown relative to your shruti (<b id="tunerShruti">C</b>). Change it on the Tanpura tab.</p>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="tunerDrone"> <span>Play Sa drone with tuner</span></label>
+      </div>
+      <button class="play" id="tunerPlay">🎤 Start tuner</button>
+      <p id="tunerErr" class="err hidden"></p>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section id="settings" class="panel">
+      <h2>Thaalam sound</h2>
+      <div class="row">
+        <label class="grow">Click sound
+          <select id="clickSound">
+            <option value="wood">Woodblock</option>
+            <option value="beep">Beep</option>
+            <option value="clave">Clave</option>
+            <option value="mridangam">Soft drum</option>
+            <option value="off">Silent (visual only)</option>
+          </select>
+        </label>
+        <label class="grow">Click pitch <span id="pitchVal" class="muted"></span>
+          <input type="range" id="clickPitch" min="-12" max="12" value="0">
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">Click volume
+          <input type="range" id="clickVol" min="0" max="1" step="0.01" value="0.8">
+        </label>
+        <label class="toggle"><input type="checkbox" id="accentSam" checked> <span>Accent the sam</span></label>
+        <label class="toggle"><input type="checkbox" id="fingerClicks" checked> <span>Click on finger counts</span></label>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="vibrate"> <span>Vibrate on beats (phones)</span></label>
+        <label class="toggle"><input type="checkbox" id="flashSam"> <span>Flash screen on sam</span></label>
+      </div>
+
+      <h2>Display</h2>
+      <div class="row">
+        <label class="grow">Swara language
+          <select id="lang">
+            <option value="en">English (Sa Ri Ga)</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="ml">മലയാളം</option>
+            <option value="hi">देवनागरी</option>
+            <option value="west">Western (C D E)</option>
+          </select>
+        </label>
+        <label class="grow">Hand size
+          <input type="range" id="handSize" min="0.7" max="1.6" step="0.05" value="1">
+        </label>
+      </div>
+      <div class="row">
+        <label class="grow">Tuner reference A4 <span id="a4Val" class="muted">440 Hz</span>
+          <input type="range" id="a4" min="430" max="450" value="440">
+        </label>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="keepAwake" checked> <span>Keep screen on while playing</span></label>
+      </div>
+      <button class="pill" id="installBtn" hidden>Install app</button>
+      <p class="muted small">Thalam · thaalam, tanpura and tuner. Works offline once loaded.</p>
+    </section>
+  </main>
+</div>
+<div id="flash"></div>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="thaalam.js"></script>
+<script src="tanpura.js"></script>
+<script src="tuner.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
