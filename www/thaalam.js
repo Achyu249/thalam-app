@@ -9,6 +9,9 @@ const Thaalam = (() => {
   const LOOKAHEAD = 0.12;
 
   const S = () => App.settings;
+  let H3 = null;
+  try { H3 = window.Hand3DInit && window.Hand3DInit($('hand3d')); } catch (e) { H3 = null; }
+  if (H3) $('hand').style.display = 'none'; else $('hand3d').style.display = 'none';
 
   function currentDef() {
     const s = S();
@@ -69,21 +72,28 @@ const Thaalam = (() => {
 
   function showAction(k) {
     const hand = $('hand');
-    hand.classList.remove('clap', 'wave', 'rest');
+    hand.style.setProperty('--beat', (60 / S().bpm).toFixed(3) + 's');
     const fingers = hand.querySelectorAll('.finger');
-    fingers.forEach(f => f.classList.remove('folded'));
+    const thumb = $('thumbG');
+    const fold = (upto) => {
+      fingers.forEach(f => f.classList.toggle('folded', +f.dataset.f <= upto));
+      thumb.classList.toggle('folded', upto >= 4);
+    };
+    const pose = (p, palmUp) => {
+      hand.classList.remove('pose-clap', 'pose-count', 'pose-wave', 'hit');
+      hand.classList.toggle('palmUp', !!palmUp);
+      if (p) hand.classList.add('pose-' + p);
+      if (p === 'clap') { void hand.getBoundingClientRect(); hand.classList.add('hit'); }
+    };
     $('actionLabel').textContent = labelFor(k);
-    if (!k) return;
+    if (H3) H3.show(k, 60 / S().bpm);
+    if (!k) { fold(-1); pose(null); return; }
+    if (k.hold) return;
     const a = k.act;
-    if (a.type === 'clap') hand.classList.add('clap');
-    else if (a.type === 'wave') hand.classList.add('wave');
-    else if (a.type === 'rest') hand.classList.add('rest');
-    else if (a.type === 'finger') {
-      // fold the counting fingers so far within this laghu (cycle after thumb)
-      const upto = a.finger;
-      for (let i = 0; i <= upto; i++) fingers[i].classList.add('folded');
-    }
-    if (a.type !== 'clap' && a.type !== 'wave' && k.hold) hand.classList.add('rest');
+    if (a.type === 'wave') { fold(-1); pose('wave', true); }
+    else if (a.type === 'clap') { fold(-1); pose('clap'); }
+    else if (a.type === 'finger') { fold(a.finger); pose('count'); }
+    else { fold(-1); pose('count'); }
   }
 
   function soundKind(k, isSam) {

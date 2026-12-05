@@ -58,17 +58,33 @@ button{font-family:inherit}
 /* thaalam stage */
 .stage{display:flex;max-width:620px;width:100%;align-self:center;align-items:center;gap:16px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;min-height:200px}
 .handBox{flex:1.2;display:flex;flex-direction:column;align-items:center}
-#hand{width:calc(170px * var(--hand));height:calc(187px * var(--hand));max-width:100%;overflow:visible}
-#handG{transform-origin:100px 190px;transition:transform .12s ease-out}
-#palm,.finger{fill:#d9a77c;stroke:#8a5a37;stroke-width:3;transition:all .12s ease-out}
-.finger.folded{fill:#a26f48;transform:scaleY(.35);transform-box:fill-box;transform-origin:bottom}
-.finger[data-f="4"].folded{transform:scaleX(.45);transform-origin:right}
-#backMark{fill:none;stroke:none}
-#hand.wave #palm,#hand.wave .finger{fill:#b07e55}
-#hand.wave #backMark{stroke:#6b4429;stroke-width:3;fill:none}
-#hand.wave #handG{transform:rotateX(180deg) translateY(0)}
-#hand.clap #handG{transform:translateY(14px) scale(.97)}
-#hand.rest #handG{opacity:.65}
+#hand{width:calc(210px * var(--hand));height:calc(228px * var(--hand));max-width:100%;overflow:hidden;border-radius:24px;--beat:1s;--skin:#d94f45;--fold:#b23f37;--palmSide:#e66a5c}
+#hand .handPanel{fill:#f7ecdc}
+#hand .skin{fill:var(--skin);transition:fill .12s}
+#hand .shade{fill:#b8433a;opacity:.5;transition:opacity .12s}
+#hand .palmLine{fill:none;stroke:#b23f37;stroke-width:2;stroke-linecap:round;opacity:0;transition:opacity .12s}
+#hand .lowerHand .skin{fill:#e2685b}
+#hand .lowerHand .shade{opacity:.3}
+#hand .lowerHand .palmLine{opacity:0}
+#shadow{fill:#e3d2bb;opacity:.9}
+#hand .finger rect,#thumbG rect{transition:height .14s cubic-bezier(.3,.7,.35,1),fill .14s}
+.finger.folded rect,#thumbG.folded rect{height:var(--fh);fill:var(--fold)}
+#thumbG{transition:transform .14s cubic-bezier(.3,.7,.35,1)}
+#thumbG.folded{transform:rotate(30deg)}
+/* right hand pivots at the wrist: upright (wave), tilted (counts), lying flat on the left palm (clap) */
+#handG{transform-origin:121px 232px;transform:scale(1,1) rotate(-12deg);transition:transform .16s cubic-bezier(.4,0,.2,1)}
+#hand.pose-clap #handG{transform:scale(1,.42) rotate(-86deg)}
+#hand.pose-count #handG{transform:scale(1,.78) rotate(-48deg)}
+#hand.pose-wave #handG{transform:scale(1,1) rotate(-6deg)}
+#handFlip{transform-origin:121px 180px;transition:transform .16s ease-in-out}
+#hand.palmUp #handFlip{transform:scaleX(-1)}
+#hand.palmUp .skin{fill:var(--palmSide)}
+#hand.palmUp .shade{opacity:.2}
+#hand.palmUp .palmLine{opacity:.45}
+#hand.pose-clap.hit #handG{animation:hit var(--beat) cubic-bezier(.3,0,.2,1)}
+@keyframes hit{0%{transform:scale(1,.62) rotate(-64deg)}12%{transform:scale(1,.42) rotate(-86deg)}72%{transform:scale(1,.42) rotate(-86deg)}100%{transform:scale(1,.5) rotate(-76deg)}}
+@media (prefers-reduced-motion:reduce){#hand *{animation:none!important;transition:none!important}}
+#hand3d{width:calc(300px * var(--hand));max-width:100%;aspect-ratio:1/0.82;border-radius:22px;display:block;touch-action:none}
 #actionLabel{margin-top:6px;font-size:17px;font-weight:600;color:var(--accent);min-height:1.3em}
 .readout{flex:1;text-align:center}
 .readout .big{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
@@ -118,7 +134,7 @@ button{font-family:inherit}
 
 @media (orientation:landscape) and (max-height:520px){
   .stage{min-height:150px}
-  #hand{width:calc(120px * var(--hand));height:calc(132px * var(--hand))}
+  #hand{width:calc(135px * var(--hand));height:calc(146px * var(--hand))}
   .readout .big{font-size:46px}
   #strings{height:180px}
 }

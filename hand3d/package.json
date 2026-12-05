@@ -1,0 +1,2 @@
+{ "name": "thalam-hand3d", "private": true, "scripts": { "build": "esbuild src/hand3d.js --bundle --minify --format=iife --outfile=../www/hand3d.js" },
+  "dependencies": { "three": "0.187.0" }, "devDependencies": { "esbuild": "0.25.12" } }

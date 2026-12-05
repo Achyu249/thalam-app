@@ -61,15 +61,13 @@
 
       <div class="stage">
         <div class="handBox">
-          <svg id="hand" viewBox="0 0 200 220" aria-label="Hand action">
-            <g id="handG">
-              <rect id="palm" x="45" y="95" width="110" height="95" rx="34"/>
-              <rect class="finger" data-f="0" x="132" y="58" width="20" height="58" rx="10"/>
-              <rect class="finger" data-f="1" x="108" y="34" width="21" height="80" rx="10"/>
-              <rect class="finger" data-f="2" x="82"  y="26" width="22" height="88" rx="11"/>
-              <rect class="finger" data-f="3" x="56"  y="36" width="22" height="80" rx="11"/>
-              <rect class="finger" data-f="4" x="10"  y="112" width="54" height="22" rx="11" transform="rotate(-28 40 124)"/>
-              <circle id="backMark" cx="100" cy="142" r="10"/>
+          <canvas id="hand3d"></canvas>
+          <svg id="hand" viewBox="0 0 240 260" aria-label="Hand action">
+            <rect class="handPanel" x="4" y="4" width="232" height="252" rx="28"/>
+            <ellipse id="shadow" cx="122" cy="198" rx="86" ry="9"/>
+            <g class="lowerHand" transform="translate(200 188) scale(1 .4) rotate(-90) scale(.72) translate(-121 -232)"><g transform="translate(97 172) rotate(140)"><g><rect class="skin" x="-8" y="-4" width="16" height="48" rx="8" style="--fh:22px"/></g></g><g transform="translate(143 133) rotate(190)"><g class="sfinger" data-f="0"><rect class="skin" x="-5.5" y="-6" width="11" height="52" rx="5.5" style="--fh:20px"/></g></g><g transform="translate(129 124) rotate(183)"><g class="sfinger" data-f="1"><rect class="skin" x="-6.25" y="-6" width="12.5" height="70" rx="6.25" style="--fh:22px"/></g></g><g transform="translate(114 122) rotate(178)"><g class="sfinger" data-f="2"><rect class="skin" x="-6.5" y="-6" width="13" height="78" rx="6.5" style="--fh:22px"/></g></g><g transform="translate(99 127) rotate(173)"><g class="sfinger" data-f="3"><rect class="skin" x="-6.25" y="-6" width="12.5" height="70" rx="6.25" style="--fh:22px"/></g></g><path class="skin palm" d="M92 128 C89 152 92 176 101 194 L102 250 L140 250 L141 194 C150 174 153 152 150 130 C140 119 103 118 92 128 Z"/><path class="shade" d="M136 132 C146 138 148 160 142 182 L139 196 L139 250 L132 250 L132 196 C140 176 142 152 136 132 Z"/><path class="palmLine" d="M100 160 Q120 150 146 156 M104 176 Q118 168 140 180"/></g>
+            <g transform="translate(196 176) scale(.74) translate(-121 -232)">
+              <g id="handG"><g id="handFlip"><g transform="translate(97 172) rotate(140)"><g id="thumbG"><rect class="skin" x="-8" y="-4" width="16" height="48" rx="8" style="--fh:22px"/></g></g><g transform="translate(143 133) rotate(190)"><g class="finger" data-f="0"><rect class="skin" x="-5.5" y="-6" width="11" height="52" rx="5.5" style="--fh:20px"/></g></g><g transform="translate(129 124) rotate(183)"><g class="finger" data-f="1"><rect class="skin" x="-6.25" y="-6" width="12.5" height="70" rx="6.25" style="--fh:22px"/></g></g><g transform="translate(114 122) rotate(178)"><g class="finger" data-f="2"><rect class="skin" x="-6.5" y="-6" width="13" height="78" rx="6.5" style="--fh:22px"/></g></g><g transform="translate(99 127) rotate(173)"><g class="finger" data-f="3"><rect class="skin" x="-6.25" y="-6" width="12.5" height="70" rx="6.25" style="--fh:22px"/></g></g><path class="skin palm" d="M92 128 C89 152 92 176 101 194 L102 250 L140 250 L141 194 C150 174 153 152 150 130 C140 119 103 118 92 128 Z"/><path class="shade" d="M136 132 C146 138 148 160 142 182 L139 196 L139 250 L132 250 L132 196 C140 176 142 152 136 132 Z"/><path class="palmLine" d="M100 160 Q120 150 146 156 M104 176 Q118 168 140 180"/></g></g>
             </g>
           </svg>
           <div id="actionLabel">Ready</div>
@@ -261,6 +259,7 @@
 <div id="flash"></div>
 <script src="data.js"></script>
 <script src="audio.js"></script>
+<script src="hand3d.js"></script>
 <script src="thaalam.js"></script>
 <script src="tanpura.js"></script>
 <script src="tuner.js"></script>
