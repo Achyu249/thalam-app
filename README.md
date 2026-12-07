@@ -81,4 +81,5 @@ The APK is a debug build, signed with a debug key, which is fine for installing 
 
 ## Credits
 
-Built with Claude Code for Ach. Feature set inspired by the Thrayam iOS app; all code, design and artwork here are original.
+Built with Claude Code for Ach. 
+
