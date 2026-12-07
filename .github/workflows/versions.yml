@@ -1,0 +1,42 @@
+name: Build versioned APKs
+# Builds an APK for each tagged version and attaches it to a release of the same name.
+on:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Space-separated tags to build'
+        default: 'v1.0.0 v1.1.0 v1.2.0'
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      tags: ${{ steps.t.outputs.tags }}
+    steps:
+      - id: t
+        run: echo "tags=$(echo '${{ inputs.tags }}' | jq -Rc 'split(" ") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
+  apk:
+    needs: list
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        tag: ${{ fromJson(needs.list.outputs.tags) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ matrix.tag }}' }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.11.1' }
+      - name: Build
+        run: |
+          mkdir -p web-assets && cp -r www web-assets/www
+          cd android && echo "sdk.dir=$ANDROID_HOME" > local.properties && gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Thalam-${{ matrix.tag }}.apk"
+      - name: Attach to release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view "${{ matrix.tag }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "${{ matrix.tag }}" -R "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "Thalam ${{ matrix.tag }}" --notes-file <(git tag -l --format='%(contents)' "${{ matrix.tag }}")
+          gh release upload "${{ matrix.tag }}" "Thalam-${{ matrix.tag }}.apk" -R "$GITHUB_REPOSITORY" --clobber
