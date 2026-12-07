@@ -1,30 +1,28 @@
 name: Build versioned APKs
-# Builds an APK for each tagged version and attaches it to a release of the same name.
+# Creates a tagged release for each Thalam version and attaches an APK built from that version's code.
 on:
   workflow_dispatch:
-    inputs:
-      tags:
-        description: 'Space-separated tags to build'
-        default: 'v1.0.0 v1.1.0 v1.2.0'
 permissions:
   contents: write
 jobs:
-  list:
-    runs-on: ubuntu-latest
-    outputs:
-      tags: ${{ steps.t.outputs.tags }}
-    steps:
-      - id: t
-        run: echo "tags=$(echo '${{ inputs.tags }}' | jq -Rc 'split(" ") | map(select(length>0))')" >> "$GITHUB_OUTPUT"
   apk:
-    needs: list
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        tag: ${{ fromJson(needs.list.outputs.tags) }}
+        include:
+          - tag: v1.0.0
+            sha: bc0c8f657f9dbb8edab1d2f1652e2db92ff55414
+            notes: "First release. Thaalam keeper (common + 35 Suladi thaalams, nadai, kalai, student mode, count-in, tap tempo), tanpura (single/dual, jivari, fine tune) and tuner (swara wheel in 7 scripts). Simple 2D hand."
+          - tag: v1.1.0
+            sha: eb6c6d4e4ac03846a671d852e4b2424406d49e41
+            notes: "3D thaalam hands. Side view, left hand flat, right hand swings from the elbow and faces you for finger counts."
+          - tag: v1.2.0
+            sha: 31d4c58969650acacb709928c9f23099d73bad16
+            notes: "Tuner lets you choose Sa, a raga scale and a target swara, with Go higher / Go lower / In tune guidance."
     steps:
       - uses: actions/checkout@v4
-        with: { ref: '${{ matrix.tag }}' }
+        with: { ref: '${{ matrix.sha }}' }
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
@@ -34,9 +32,10 @@ jobs:
           mkdir -p web-assets && cp -r www web-assets/www
           cd android && echo "sdk.dir=$ANDROID_HOME" > local.properties && gradle assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Thalam-${{ matrix.tag }}.apk"
-      - name: Attach to release
+      - name: Create release and attach APK
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh release view "${{ matrix.tag }}" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
-            || gh release create "${{ matrix.tag }}" -R "$GITHUB_REPOSITORY" --verify-tag --latest=false --title "Thalam ${{ matrix.tag }}" --notes-file <(git tag -l --format='%(contents)' "${{ matrix.tag }}")
-          gh release upload "${{ matrix.tag }}" "Thalam-${{ matrix.tag }}.apk" -R "$GITHUB_REPOSITORY" --clobber
+          R="$GITHUB_REPOSITORY"; T="${{ matrix.tag }}"
+          gh release view "$T" -R "$R" >/dev/null 2>&1 \
+            || gh release create "$T" -R "$R" --target "${{ matrix.sha }}" --latest=false --title "Thalam $T" --notes "${{ matrix.notes }} Download Thalam-$T.apk on your Android phone and open it to install."
+          gh release upload "$T" "Thalam-$T.apk" -R "$R" --clobber
